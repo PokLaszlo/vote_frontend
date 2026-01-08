@@ -1,15 +1,16 @@
-<ul class="nav justify-content-center">
+<ul class="nav justify-content-center mt-3"> <!-- mt-3: kis margó felülre -->
   <li class="nav-item">
-    <a class="nav-link active" href="#">Active</a>
+    <!-- A routerLinkActive osztályt adja hozzá, ha épp azon az oldalon vagyunk -->
+    <a class="nav-link" routerLink="/" routerLinkActive="active" >Belépés</a>
   </li>
   <li class="nav-item">
-    <a class="nav-link" href="#">Link</a>
+    <a class="nav-link" routerLink="/voter" routerLinkActive="active">Szavazás</a>
   </li>
   <li class="nav-item">
-    <a class="nav-link" href="#">Szavazás</a>
+    <a class="nav-link" routerLink="/admin" routerLinkActive="active">Admin</a>
   </li>
   <li class="nav-item">
-    <a class="nav-link disabled" href="#">Disabled</a>
+    <a class="nav-link disabled">Disabled</a>
   </li>
 </ul>
 <div class="login-container">

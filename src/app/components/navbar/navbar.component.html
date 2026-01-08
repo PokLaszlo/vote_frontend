@@ -1,0 +1,60 @@
+<!-- FŐ FELTÉTEL: Csak akkor jelenjen meg, ha van belépett user VAGY admin oldalon vagyunk -->
+<nav class="navbar navbar-expand-lg navbar-dark mb-4" 
+     [ngClass]="isAdminPage ? 'bg-dark' : 'bg-primary'"
+     *ngIf="(state$ | async)?.currentUser || isAdminPage">
+  
+  <div class="container-fluid">
+    
+    <!-- LOGÓ / CÍM -->
+    <a class="navbar-brand" routerLink="/">
+      <span *ngIf="isAdminPage">🛠️ Admin Felület</span>
+      <span *ngIf="!isAdminPage">🏠 Társasház Szavazó</span>
+    </a>
+
+    <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#mainNav">
+      <span class="navbar-toggler-icon"></span>
+    </button>
+
+    <div class="collapse navbar-collapse" id="mainNav">
+      
+      <!-- === LAKÓ MENÜ (Csak ha NEM admin és be van lépve) === -->
+      <ul class="navbar-nav me-auto" *ngIf="!isAdminPage && (state$ | async)?.currentUser">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/voter" routerLinkActive="active">
+            Szavazás
+          </a>
+        </li>
+        <!-- Ide jöhetnének még menüpontok: pl. "Dokumentumok", "Adataim" -->
+      </ul>
+
+      <!-- === ADMIN MENÜ (Csak ha Admin oldalon van) === -->
+      <ul class="navbar-nav me-auto" *ngIf="isAdminPage">
+        <li class="nav-item">
+          <a class="nav-link" routerLink="/admin" routerLinkActive="active">
+            Vezérlőpult
+          </a>
+        </li>
+      </ul>
+
+      <!-- === JOBB OLDALI SZEKCIÓ (Név + Kilépés) === -->
+      <div class="d-flex align-items-center gap-3">
+        
+        <!-- Lakó neve kiírva -->
+        <span *ngIf="!isAdminPage && (state$ | async)?.currentUser as user" class="text-light">
+          👤 {{ user.name }}
+        </span>
+
+        <!-- Lakó Kijelentkezés gomb -->
+        <button *ngIf="!isAdminPage" class="btn btn-outline-light btn-sm" (click)="logout()">
+          Kijelentkezés
+        </button>
+
+        <!-- Admin Kilépés gomb -->
+        <button *ngIf="isAdminPage" class="btn btn-warning btn-sm text-dark" (click)="exitAdmin()">
+          Kilépés
+        </button>
+      </div>
+
+    </div>
+  </div>
+</nav>
