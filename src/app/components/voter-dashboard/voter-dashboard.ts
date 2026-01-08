@@ -4,6 +4,7 @@ import { Observable, take } from 'rxjs'; // Importok
 import { VotingService } from '../../services/voting';
 import { Router } from '@angular/router';
 import { AgendaItem, AppState } from '../../models';
+import Swal from 'sweetalert2';
 
 @Component({
   selector: 'app-voter-dashboard',
@@ -31,16 +32,27 @@ export class VoterDashboardComponent implements OnInit {
   }
 
   vote(itemId: number, choice: 'IGEN' | 'NEM' | 'TARTÓZKODIK') {
+
     this.votingService.castVote(itemId, choice);
+
+    Swal.fire({
+      title: "Szavazatát sikeresen rögzitettük!",
+      icon: "success",
+    });
   }
 
   speak(itemId: number) {
     this.votingService.requestToSpeak(itemId);
-    alert('Felszólalási igényét jeleztük az elnöknek!');
+    
+    Swal.fire({
+      title: 'Felszólalási igényét jeleztük az elnöknek!',
+      icon: "info",
+    });
   }
 
   // JAVÍTÁS: Típusok pontosítása (any helyett AgendaItem)
   hasVoted(item: AgendaItem, userId: string): boolean {
+    
     return item.votes.some(v => v.ownerId === userId);
   }
 
