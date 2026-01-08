@@ -1,2 +1,3 @@
 sweetalert hozzádadás.
 kinézeten valamit váltzoztatni, esztétkiusra
+backend befuzese
