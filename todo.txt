@@ -1,0 +1,2 @@
+sweetalert hozzádadás.
+kinézeten valamit váltzoztatni, esztétkiusra
