@@ -1,4 +1,4 @@
-import { Component } from '@angular/core';
+import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router, RouterLink, RouterOutlet } from '@angular/router';
@@ -12,31 +12,37 @@ import { Apartment, Owner } from '../../models';
   templateUrl: './login.html',
   styleUrls: ['./login.css']
 })
-export class LoginComponent {
+export class LoginComponent implements OnInit {
+
   apartments: Apartment[] = [];
   availableOwners: Owner[] = [];
-  
-  selectedApartmentId: string = '';
-  selectedOwnerId: string = '';
 
-  constructor(private votingService: VotingService, private router: Router) {
+  selectedApartmentId = '';
+  selectedOwnerId = '';
+
+  constructor(
+    private votingService: VotingService,
+    private router: Router
+  ) {
     this.apartments = this.votingService.getApartments();
   }
 
-  onApartmentChange() {
+  ngOnInit(): void {}
+
+  onApartmentChange(): void {
     const apt = this.apartments.find(a => a.id === this.selectedApartmentId);
     this.availableOwners = apt ? apt.owners : [];
     this.selectedOwnerId = '';
   }
 
-  onLogin() {
+  onLogin(): void {
     if (this.selectedApartmentId && this.selectedOwnerId) {
       this.votingService.login(this.selectedApartmentId, this.selectedOwnerId);
       this.router.navigate(['/voter']);
     }
   }
 
-  goToAdmin() {
+  goToAdmin(): void {
     this.router.navigate(['/admin']);
   }
 }
