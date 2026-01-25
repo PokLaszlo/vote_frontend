@@ -1,7 +1,33 @@
-h5 {
-  margin-top: 1.5rem;
+/* Súgó doboz */
+.help-container {
+  max-width: 900px;
+  margin: 50px auto;
+  background-color: #ffffff; /* teljesen fehér */
+  border-radius: 10px; /* lekerekített sarkok */
+  box-shadow: 0 4px 15px rgba(0, 0, 0, 0.2); /* enyhe árnyék */
+  padding: 30px; /* belső tér */
 }
 
-p {
+/* Fejléc */
+.help-container h2 {
+  font-weight: 700;
+  margin-bottom: 10px;
+}
+
+/* Paragraph */
+.help-container p {
   margin-bottom: 1rem;
+  color: #555555;
+}
+
+/* Accordion árnyék */
+.help-container .accordion {
+  box-shadow: none; /* ha nem akarod dupla árnyékot */
+}
+
+/* Kapcsolat doboz (További segítség) */
+.help-container .card {
+  background-color: #f8f9fa; /* világos szürke, de ha teljesen fehér, lehet #fff */
+  border-radius: 8px;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
