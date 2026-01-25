@@ -10,8 +10,9 @@
 
 /* Fejléc */
 .help-container h2 {
-  font-weight: 700;
+  font-weight: 700; /* már van */
   margin-bottom: 10px;
+  color: #333333; /* sötétebb, jól látható */
 }
 
 /* Paragraph */
