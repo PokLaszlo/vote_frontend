@@ -44,10 +44,41 @@
           👤 {{ user.name }}
         </span>
 
-        <!-- Lakó Kijelentkezés gomb -->
-        <button *ngIf="!isAdminPage" class="btn btn-outline-light btn-sm" (click)="logout()">
-          Kijelentkezés
-        </button>
+        <!-- === Beállítások lenyíló menü (csak lakónak) === -->
+<div *ngIf="!isAdminPage && (state$ | async)?.currentUser" class="dropdown">
+  <button
+    class="btn btn-outline-light btn-sm dropdown-toggle"
+    type="button"
+    data-bs-toggle="dropdown"
+    aria-expanded="false"
+  >
+    ⚙️ Beállítások
+  </button>
+
+  <ul class="dropdown-menu dropdown-menu-end">
+    <li>
+      <a class="dropdown-item" routerLink="/profile">
+        👤 Saját profil
+      </a>
+    </li>
+    <li>
+      <a class="dropdown-item" routerLink="/notifications">
+        🔔 Értesítések
+      </a>
+    </li>
+    <li>
+      <a class="dropdown-item" routerLink="/help">
+        ❓ Súgó
+      </a>
+    </li>
+    <li><hr class="dropdown-divider"></li>
+    <li>
+      <button class="dropdown-item text-danger" (click)="logout()">
+        🚪 Kijelentkezés
+      </button>
+    </li>
+  </ul>
+</div>
 
         <!-- Admin Kilépés gomb -->
         <button *ngIf="isAdminPage" class="btn btn-warning btn-sm text-dark" (click)="exitAdmin()">

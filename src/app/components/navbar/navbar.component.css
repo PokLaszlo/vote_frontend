@@ -1,0 +1,11 @@
+.dropdown-menu {
+  min-width: 180px;
+}
+
+.dropdown-item {
+  cursor: pointer;
+}
+
+.dropdown-item:hover {
+  background-color: #f1f1f1;
+}
