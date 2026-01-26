@@ -13,6 +13,7 @@ export const routes: Routes = [
   // 👉 PROFIL OLDAL
   { path: 'profile', component: ProfileComponent },
   {path: 'help', component: HelpComponent},
+  
 
   { path: '**', redirectTo: '' },
 ];
