@@ -28,7 +28,7 @@
 
 /* Kapcsolat doboz (További segítség) */
 .help-container .card {
-  background-color: #f8f9fa; /* világos szürke, de ha teljesen fehér, lehet #fff */
+  background-color: #dfe1e3; /* világos szürke, de ha teljesen fehér, lehet #fff */
   border-radius: 8px;
   box-shadow: 0 2px 6px rgba(0, 0, 0, 0.1);
 }
