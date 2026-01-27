@@ -7,28 +7,33 @@ import { AgendaItem, Apartment, AppState, Owner, Vote } from '../models';
 })
 export class VotingService {
   // Kezdeti dummy adatok
-  private mockApartments: Apartment[] = [
-    {
-      id: 'A1',
-      address: 'Budapest Minta utca 28. 2.lph. 3.em. 8.',
-      hrsz: '2485/A/24',
-      totalShare: 245,
-      owners: [
-        { id: 'O1', name: 'Minta János', share: 245 },
-        { id: 'O2', name: 'Minta Jánosné (Meghatalmazott)', share: 245 } // Ugyanaz a tulajdoni hányad, opcióként
-      ]
-    },
-    {
-      id: 'A2',
-      address: 'Budapest Minta utca 28. 1.em. 5.',
-      hrsz: '2485/A/10',
-      totalShare: 320,
-      owners: [
-        { id: 'O3', name: 'Próba Péter', share: 160 },
-        { id: 'O4', name: 'Próba Pálné', share: 160 }
-      ]
-    }
-  ];
+private mockApartments: Apartment[] = [
+  {
+    id: 'A1',
+    address: 'Budapest Minta utca 28.',
+    floor: '2.lph. 3.em',
+    flatNumber: '8.',
+    hrsz: '2485/A/24',
+    totalShare: 245,
+    owners: [
+      { id: 'O1', name: 'Minta János', share: 245 },
+      { id: 'O2', name: 'Minta Jánosné (Meghatalmazott)', share: 245 }
+    ]
+  },
+  {
+    id: 'A2',
+    address: 'Budapest Minta utca 28.',
+    floor: '1.em. 5.lph',
+    flatNumber: '5.',
+    hrsz: '2485/A/10',
+    totalShare: 320,
+    owners: [
+      { id: 'O3', name: 'Próba Péter', share: 160 },
+      { id: 'O4', name: 'Próba Pálné', share: 160 }
+    ]
+  }
+];
+
 
   private mockAgenda: AgendaItem[] = [
     { id: 1, title: 'Közgyűlés tisztségviselőinek megválasztása', status: 'PENDING', votes: [], speakers: [] },

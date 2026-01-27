@@ -1,15 +1,16 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { Observable, take } from 'rxjs';
-import { VotingService } from '../../services/voting';
 import { Router } from '@angular/router';
+import { VotingService } from '../../services/voting';
 import { AgendaItem, AppState } from '../../models';
 import Swal from 'sweetalert2';
+import { NavbarComponent } from '../navbar/navbar.component'; // <--- ide kell importálni
 
 @Component({
   selector: 'app-voter-dashboard',
   standalone: true,
-  imports: [CommonModule],
+  imports: [CommonModule, NavbarComponent], // <--- itt hozzáadva!
   templateUrl: './voter-dashboard.html',
   styleUrls: ['./voter-dashboard.css']
 })

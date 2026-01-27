@@ -1,8 +1,9 @@
+
 /* --- Alap háttér és szöveg --- */
 :host {
   display: block;
   min-height: 100vh;
-  background-color: #3d3d48; /* sötét, elegáns háttér */
+  background-color: #d6d6d6; /* sötét, elegáns háttér */
   color: #f0f0f0; /* világos szöveg a kontraszthoz */
   font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
   line-height: 1.6;

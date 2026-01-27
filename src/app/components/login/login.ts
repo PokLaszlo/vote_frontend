@@ -1,14 +1,14 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router, RouterLink, RouterOutlet } from '@angular/router';
+import { Router } from '@angular/router';
 import { VotingService } from '../../services/voting';
 import { Apartment, Owner } from '../../models';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule, RouterLink, RouterOutlet],
+  imports: [CommonModule, FormsModule],
   templateUrl: './login.html',
   styleUrls: ['./login.css']
 })
@@ -23,11 +23,11 @@ export class LoginComponent implements OnInit {
   constructor(
     private votingService: VotingService,
     private router: Router
-  ) {
+  ) {}
+
+  ngOnInit(): void {
     this.apartments = this.votingService.getApartments();
   }
-
-  ngOnInit(): void {}
 
   onApartmentChange(): void {
     const apt = this.apartments.find(a => a.id === this.selectedApartmentId);
@@ -36,10 +36,9 @@ export class LoginComponent implements OnInit {
   }
 
   onLogin(): void {
-    if (this.selectedApartmentId && this.selectedOwnerId) {
-      this.votingService.login(this.selectedApartmentId, this.selectedOwnerId);
-      this.router.navigate(['/voter']);
-    }
+    if (!this.selectedOwnerId) return;
+    this.votingService.login(this.selectedApartmentId, this.selectedOwnerId);
+    this.router.navigate(['/voter']);
   }
 
   goToAdmin(): void {

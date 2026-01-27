@@ -8,7 +8,9 @@ export interface Owner {
 
 export interface Apartment {
   id: string;
-  address: string; // pl. Budapest Minta utca 28. 2.lph. 3.em. 8.
+  address: string;     // pl. "Budapest Minta utca 28."
+  floor?: string;      // pl. "2.lph. 3.em"
+  flatNumber?: string; // pl. "8."
   hrsz: string;
   totalShare: number;
   owners: Owner[];
