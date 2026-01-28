@@ -1,0 +1,59 @@
+/* Általános oldal stílusok */
+.page {
+  background-color: #dfdbdbbb; 
+  font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+  color: #333;
+  padding-bottom: 60px;
+  padding: 1px;
+}
+
+/* Carousel stílus */
+.carousel-inner {
+  border-radius: 15px;
+  overflow: hidden;
+  box-shadow: 0 8px 25px rgba(0, 0, 0, 0.25);
+}
+
+.carousel img {
+  height: 450px;
+  object-fit: cover;
+  transition: transform 0.5s ease;
+}
+
+.carousel img:hover {
+  transform: scale(1.03);
+}
+
+.carousel-control-prev-icon,
+.carousel-control-next-icon {
+  background-color: rgba(0, 0, 0, 0.4);
+  border-radius: 50%;
+  width: 40px;
+  height: 40px;
+}
+
+/* Szöveges rész */
+.text-section {
+  background-color: #fff;
+  border-radius: 12px;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.15);
+}
+
+h1 {
+  font-weight: 700;
+  color: #222;
+}
+
+h5 {
+  font-weight: 600;
+  margin-bottom: 10px;
+}
+
+p, li {
+  line-height: 1.7;
+  font-size: 1rem;
+}
+
+ul {
+  padding-left: 22px;
+}
