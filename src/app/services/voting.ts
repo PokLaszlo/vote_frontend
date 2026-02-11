@@ -1,152 +1,58 @@
 import { Injectable } from '@angular/core';
-import { BehaviorSubject, map, Observable } from 'rxjs';
-import { AgendaItem, Apartment, AppState, Owner, Vote } from '../models';
+import { HttpClient } from '@angular/common/http';
+import { BehaviorSubject, Observable, tap } from 'rxjs';
 
 @Injectable({
   providedIn: 'root'
 })
 export class VotingService {
-  // Kezdeti dummy adatok
-private mockApartments: Apartment[] = [
-  {
-    id: 'A1',
-    address: 'Budapest Minta utca 28.',
-    floor: '2.lph. 3.em',
-    flatNumber: '8.',
-    hrsz: '2485/A/24',
-    totalShare: 245,
-    owners: [
-      { id: 'O1', name: 'Minta János', share: 245 },
-      { id: 'O2', name: 'Minta Jánosné (Meghatalmazott)', share: 245 }
-    ]
-  },
-  {
-    id: 'A2',
-    address: 'Budapest Minta utca 28.',
-    floor: '1.em. 5.lph',
-    flatNumber: '5.',
-    hrsz: '2485/A/10',
-    totalShare: 320,
-    owners: [
-      { id: 'O3', name: 'Próba Péter', share: 160 },
-      { id: 'O4', name: 'Próba Pálné', share: 160 }
-    ]
-  }
-];
+  private apiUrl = '/api'; // Proxy.conf.json miatt
 
-
-  private mockAgenda: AgendaItem[] = [
-    { id: 1, title: 'Közgyűlés tisztségviselőinek megválasztása', status: 'PENDING', votes: [], speakers: [] },
-    { id: 2, title: '2024. évi beszámoló elfogadása', status: 'PENDING', votes: [], speakers: [] },
-    { id: 3, title: 'Felújítási alap növelése', status: 'PENDING', votes: [], speakers: [] }
-  ];
-
-  // State Management
-  private state = new BehaviorSubject<AppState>({
-    totalShareBase: 10000,
-    presentShare: 0,
-    apartments: this.mockApartments,
-    agendaItems: this.mockAgenda,
-    currentUser: null,
-    currentApartment: null
+  private state = new BehaviorSubject<any>({
+    currentUser: JSON.parse(localStorage.getItem('user') || 'null'),
+    currentMeeting: null,
+    agendaItems: []
   });
 
   state$ = this.state.asObservable();
 
-  // LOGIN LOGIC
-  login(apartmentId: string, ownerId: string) {
-    const currentState = this.state.value;
-    const apt = currentState.apartments.find(a => a.id === apartmentId);
-    const owner = apt?.owners.find(o => o.id === ownerId);
+  constructor(private http: HttpClient) {}
 
-    if (apt && owner) {
-      // Ha belép, növeljük a jelenléti arányt (egyszerűsített logika: ha belép, jelen van)
-      // Valós appnál ellenőrizni kell, hogy már hozzáadtuk-e
-      const newPresentShare = currentState.presentShare + owner.share;
-      
-      this.state.next({
-        ...currentState,
-        currentUser: owner,
-        currentApartment: apt,
-        presentShare: newPresentShare
-      });
-    }
+  login(credentials: any): Observable<any> {
+    return this.http.post('/login', credentials).pipe(
+      tap((res: any) => {
+        localStorage.setItem('token', res.token);
+        localStorage.setItem('user', JSON.stringify(res.user));
+        this.state.next({ ...this.state.value, currentUser: res.user });
+      })
+    );
+  }
+
+  loadMeeting(id: number) {
+    this.http.get(`${this.apiUrl}/meetings/${id}`).subscribe({
+      next: (meeting: any) => {
+        this.state.next({
+          ...this.state.value,
+          currentMeeting: meeting,
+          agendaItems: meeting.agenda_items || []
+        });
+      },
+      error: (err) => console.error('Hiba a közgyűlés betöltésekor', err)
+    });
+  }
+
+  castVote(resolutionId: number, choice: string) {
+    return this.http.post(`${this.apiUrl}/resolutions/${resolutionId}/vote`, { vote: choice }).pipe(
+      tap(() => {
+        // Szavazás után újratöltjük az adatokat, hogy látszódjon a változás
+        const meetingId = this.state.value.currentMeeting.id;
+        this.loadMeeting(meetingId);
+      })
+    );
   }
 
   logout() {
-    const currentState = this.state.value;
-    if (currentState.currentUser) {
-      this.state.next({
-        ...currentState,
-        presentShare: currentState.presentShare - currentState.currentUser.share,
-        currentUser: null,
-        currentApartment: null
-      });
-    }
-  }
-
-  // ADMIN LOGIC
-  setAgendaStatus(itemId: number, status: 'ACTIVE' | 'CLOSED') {
-    const currentState = this.state.value;
-    const updatedItems = currentState.agendaItems.map(item => {
-      if (item.id === itemId) {
-        return { ...item, status };
-      }
-      // Ha egyet aktiválunk, a többit zárjuk le vagy hagyjuk pendingben?
-      // Most csak az adott itemet módosítjuk.
-      return item;
-    });
-
-    this.state.next({ ...currentState, agendaItems: updatedItems });
-  }
-
-  // VOTER LOGIC
-  castVote(itemId: number, choice: 'IGEN' | 'NEM' | 'TARTÓZKODIK') {
-    const currentState = this.state.value;
-    const user = currentState.currentUser;
-    const apt = currentState.currentApartment;
-
-    if (!user || !apt) return;
-
-    const updatedItems = currentState.agendaItems.map(item => {
-      if (item.id === itemId && item.status === 'ACTIVE') {
-        // Ellenőrizzük, szavazott-e már
-        const alreadyVoted = item.votes.find(v => v.ownerId === user.id);
-        if (alreadyVoted) return item;
-
-        const newVote: Vote = {
-          ownerId: user.id,
-          ownerName: user.name,
-          apartmentAddress: apt.address,
-          share: user.share,
-          choice: choice
-        };
-        return { ...item, votes: [...item.votes, newVote] };
-      }
-      return item;
-    });
-
-    this.state.next({ ...currentState, agendaItems: updatedItems });
-  }
-
-  requestToSpeak(itemId: number) {
-    const currentState = this.state.value;
-    const user = currentState.currentUser;
-    if (!user) return;
-
-    const updatedItems = currentState.agendaItems.map(item => {
-      if (item.id === itemId) {
-        const speakerText = `${user.name} (${currentState.currentApartment?.address}) - ${user.share}/10000 th.`;
-        return { ...item, speakers: [...item.speakers, speakerText] };
-      }
-      return item;
-    });
-
-    this.state.next({ ...currentState, agendaItems: updatedItems });
-  }
-
-  // HELPERS
-  getApartments() {
-    return this.state.value.apartments;
+    localStorage.clear();
+    this.state.next({ currentUser: null, currentMeeting: null, agendaItems: [] });
   }
 }

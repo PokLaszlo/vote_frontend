@@ -1,56 +1,43 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { Observable, take } from 'rxjs';
-import { Router } from '@angular/router';
-import { VotingService } from '../../services/voting';
-import { AgendaItem, AppState } from '../../models';
+import { VotingService } from '../../services/voting'; // A képed alapján itt van
+import { Observable } from 'rxjs';
 import Swal from 'sweetalert2';
-import { NavbarComponent } from '../navbar/navbar.component'; // <--- ide kell importálni
 
 @Component({
   selector: 'app-voter-dashboard',
   standalone: true,
-  imports: [CommonModule, NavbarComponent], // <--- itt hozzáadva!
+  imports: [CommonModule],
   templateUrl: './voter-dashboard.html',
-  styleUrls: ['./voter-dashboard.css']
+  styleUrl: './voter-dashboard.css'
 })
 export class VoterDashboardComponent implements OnInit {
-  state$: Observable<AppState>;
+  state$: Observable<any>;
 
-  constructor(private votingService: VotingService, private router: Router) {
+  constructor(private votingService: VotingService) {
     this.state$ = this.votingService.state$;
   }
 
-  ngOnInit() {
-    this.state$.pipe(take(1)).subscribe(state => {
-      if (!state.currentUser) {
-        this.router.navigate(['/']);
+  ngOnInit(): void {
+    // Az 1-es ID-jú közgyűlést töltjük be alapértelmezettként
+    this.votingService.loadMeeting(1);
+  }
+
+  vote(resolutionId: number, choice: 'yes' | 'no' | 'abstain') {
+    this.votingService.castVote(resolutionId, choice).subscribe({
+      next: () => {
+        Swal.fire({
+          title: 'Sikeres szavazás!',
+          text: 'A szavazatodat rögzítettük az adatbázisban.',
+          icon: 'success',
+          timer: 2000,
+          showConfirmButton: false
+        });
+      },
+      error: (err) => {
+        const errorMsg = err.error?.message || 'Már szavaztál erre a határozatra vagy nincs jogosultságod.';
+        Swal.fire('Hiba', errorMsg, 'error');
       }
     });
-  }
-
-  vote(itemId: number, choice: 'IGEN' | 'NEM' | 'TARTÓZKODIK') {
-    this.votingService.castVote(itemId, choice);
-    Swal.fire({
-      title: "Szavazatát sikeresen rögzítettük!",
-      icon: "success",
-    });
-  }
-
-  speak(itemId: number) {
-    this.votingService.requestToSpeak(itemId);
-    Swal.fire({
-      title: 'Felszólalási igényét jeleztük az elnöknek!',
-      icon: "info",
-    });
-  }
-
-  hasVoted(item: AgendaItem, userId: string): boolean {
-    return item.votes.some(v => v.ownerId === userId);
-  }
-
-  logout() {
-    this.votingService.logout();
-    this.router.navigate(['/']);
   }
 }

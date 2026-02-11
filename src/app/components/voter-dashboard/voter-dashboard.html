@@ -1,51 +1,57 @@
-<div class="page-background">
-  <div class="background-overlay">
-    <div class="dashboard" *ngIf="state$ | async as state">
-
-      <header>
-        <h3>{{ state.currentUser?.name }}</h3>
-        <p>{{ state.currentApartment?.address }}</p>
-        <p>
-          Tulajdoni hányad:
-          <strong>{{ state.currentUser?.share }} / {{ state.totalShareBase }}</strong>
+<div class="container mt-4" *ngIf="state$ | async as state">
+  <div *ngIf="state.currentMeeting; else noMeeting">
+    <div class="jumbotron p-4 p-md-5 text-white rounded bg-dark mb-4">
+      <div class="col-md-12 px-0">
+        <h1 class="display-4 font-italic">{{ state.currentMeeting.title }}</h1>
+        <p class="lead my-3">
+          <i class="bi bi-geo-alt"></i> {{ state.currentMeeting.location }} | 
+          <i class="bi bi-calendar-event"></i> {{ state.currentMeeting.meeting_date | date:'yyyy.MM.dd HH:mm' }}
         </p>
-        <button (click)="logout()" class="btn-small">Kijelentkezés</button>
-      </header>
+      </div>
+    </div>
 
-      <div class="agenda-list">
-        <h4>Napirendi pontok</h4>
+    <h2 class="mb-4">Napirendi pontok és szavazás</h2>
 
-        <div *ngFor="let item of state.agendaItems"
-             class="agenda-card"
-             [ngClass]="item.status">
-
-          <div class="agenda-header">
-            <span>{{ item.id }}. {{ item.title }}</span>
-            <span class="status-badge">{{ item.status }}</span>
-          </div>
-
-          <div *ngIf="item.status === 'ACTIVE'" class="voting-area">
-            <p *ngIf="hasVoted(item, state.currentUser?.id!)">
-              ✅ Szavazat rögzítve!
-            </p>
-
-            <div *ngIf="!hasVoted(item, state.currentUser?.id!)" class="buttons">
-              <button (click)="vote(item.id, 'IGEN')" class="btn-yes">IGEN</button>
-              <button (click)="vote(item.id, 'NEM')" class="btn-no">NEM</button>
-              <button (click)="vote(item.id, 'TARTÓZKODIK')" class="btn-abs">TARTÓZKODIK</button>
+    <div class="card mb-4 shadow-sm" *ngFor="let item of state.agendaItems">
+      <div class="card-header bg-primary text-white">
+        <h3 class="h5 mb-0">{{ item.title }}</h3>
+      </div>
+      <div class="card-body">
+        <p class="card-text text-secondary">{{ item.description }}</p>
+        
+        <div class="mt-4">
+          <h6 class="border-bottom pb-2">Határozati javaslatok:</h6>
+          
+          <!-- EZ A RÉSZ KEZELI A HATÁROZATOKAT -->
+          <div *ngFor="let res of item.resolutions" class="border p-3 mb-3 bg-light rounded shadow-sm">
+            <p class="fw-bold mb-3">{{ res.text }}</p>
+            
+            <div class="d-flex gap-2">
+              <button class="btn btn-success flex-grow-1" (click)="vote(res.id, 'yes')">
+                <i class="bi bi-check-circle"></i> Igen
+              </button>
+              <button class="btn btn-danger flex-grow-1" (click)="vote(res.id, 'no')">
+                <i class="bi bi-x-circle"></i> Nem
+              </button>
+              <button class="btn btn-outline-secondary flex-grow-1" (click)="vote(res.id, 'abstain')">
+                Tartózkodik
+              </button>
             </div>
 
-            <button (click)="speak(item.id)" class="btn-speak">
-              📢 FELSZÓLALOK
-            </button>
-          </div>
-
-          <div *ngIf="item.status === 'CLOSED'" class="result-area">
-            <p>Szavazás lezárva.</p>
+            <!-- Szavazatok állapota (opcionális) -->
+            <div class="mt-2 small text-muted" *ngIf="res.votes">
+              Eddig leadott szavazatok: {{ res.votes.length }}
+            </div>
           </div>
         </div>
       </div>
-
     </div>
   </div>
+
+  <ng-template #noMeeting>
+    <div class="alert alert-warning shadow">
+      <h4 class="alert-heading">Nincs aktív közgyűlés!</h4>
+      <p>Jelenleg nincs olyan közgyűlés betöltve, amelyen szavazhatna.</p>
+    </div>
+  </ng-template>
 </div>
