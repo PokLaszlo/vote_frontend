@@ -9,7 +9,11 @@ export class VotingService {
   private apiUrl = '/api';
 
   private state = new BehaviorSubject<any>({
-    currentUser: JSON.parse(localStorage.getItem('user') || 'null'),
+    currentUser: JSON.parse(
+      (localStorage.getItem('user') !== null && localStorage.getItem('user') !== 'undefined')
+        ? localStorage.getItem('user')!
+        : 'null'
+    ),
     currentMeeting: null,
     agendaItems: [],
     apartments: [] // Visszatesszük a kompatibilitás miatt
@@ -17,11 +21,14 @@ export class VotingService {
 
   state$ = this.state.asObservable();
 
-  constructor(private http: HttpClient) {}
+  constructor(private http: HttpClient) { }
 
   // JAVÍTOTT LOGIN: Most már objektumot vár (email, password)
+  // ... a többi rész változatlan
   login(credentials: any): Observable<any> {
-    return this.http.post('/login', credentials).pipe(
+    // Átírtuk /api/login-ra, hogy a Laravel api.php-je megtalálja
+    return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
+
       tap((res: any) => {
         localStorage.setItem('token', res.token);
         localStorage.setItem('user', JSON.stringify(res.user));
@@ -29,6 +36,7 @@ export class VotingService {
       })
     );
   }
+  // ...
 
   // ÚJ: Kell a login oldalnak
   getApartments() {

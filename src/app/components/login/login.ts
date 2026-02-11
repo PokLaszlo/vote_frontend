@@ -16,6 +16,7 @@ export class LoginComponent implements OnInit {
   email = '';
   password = '';
   errorMessage = '';
+  loggedIn = false;
 
   constructor(private votingService: VotingService, private router: Router) {}
 
@@ -26,10 +27,11 @@ export class LoginComponent implements OnInit {
       this.errorMessage = 'Kérjük, töltse ki az összes mezőt!';
       return;
     }
-
     this.votingService.login({ email: this.email, password: this.password }).subscribe({
       next: (res) => {
         // Ha admin, az admin dashboardra küldjük, egyébként a voterre
+        console.log(res);
+        this.loggedIn = true;
         if (res.user.role.name === 'admin') {
           this.router.navigate(['/admin-dashboard']);
         } else {
