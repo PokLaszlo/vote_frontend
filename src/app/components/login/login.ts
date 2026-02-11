@@ -3,45 +3,42 @@ import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import { Router } from '@angular/router';
 import { VotingService } from '../../services/voting';
-import { Apartment, Owner } from '../../models';
 
 @Component({
   selector: 'app-login',
   standalone: true,
   imports: [CommonModule, FormsModule],
   templateUrl: './login.html',
-  styleUrls: ['./login.css']
+  styleUrl: './login.css'
 })
 export class LoginComponent implements OnInit {
+  // Egyszerűsítjük a logint az API-hoz
+  email = '';
+  password = '';
+  errorMessage = '';
 
-  apartments: Apartment[] = [];
-  availableOwners: Owner[] = [];
+  constructor(private votingService: VotingService, private router: Router) {}
 
-  selectedApartmentId = '';
-  selectedOwnerId = '';
+  ngOnInit(): void {}
 
-  constructor(
-    private votingService: VotingService,
-    private router: Router
-  ) {}
+  onLogin() {
+    if (!this.email || !this.password) {
+      this.errorMessage = 'Kérjük, töltse ki az összes mezőt!';
+      return;
+    }
 
-  ngOnInit(): void {
-    this.apartments = this.votingService.getApartments();
-  }
-
-  onApartmentChange(): void {
-    const apt = this.apartments.find(a => a.id === this.selectedApartmentId);
-    this.availableOwners = apt ? apt.owners : [];
-    this.selectedOwnerId = '';
-  }
-
-  onLogin(): void {
-    if (!this.selectedOwnerId) return;
-    this.votingService.login(this.selectedApartmentId, this.selectedOwnerId);
-    this.router.navigate(['/voter']);
-  }
-
-  goToAdmin(): void {
-    this.router.navigate(['/admin']);
+    this.votingService.login({ email: this.email, password: this.password }).subscribe({
+      next: (res) => {
+        // Ha admin, az admin dashboardra küldjük, egyébként a voterre
+        if (res.user.role.name === 'admin') {
+          this.router.navigate(['/admin-dashboard']);
+        } else {
+          this.router.navigate(['/voter-dashboard']);
+        }
+      },
+      error: (err) => {
+        this.errorMessage = 'Hibás email vagy jelszó!';
+      }
+    });
   }
 }

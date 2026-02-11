@@ -1,36 +1,19 @@
-<div class="page-bg">
-  <div class="overlay"></div>
+<div class="login-container">
+  <div class="login-card shadow">
+    <h2 class="text-center mb-4">Társasházi Szavazás</h2>
 
-  <div class="login-card">
-    <h1>Társasházi Közgyűlés</h1>
-    <p class="subtitle">Biztonságos belépés a szavazáshoz</p>
+    <div *ngIf="errorMessage" class="alert alert-danger">{{ errorMessage }}</div>
 
-    <div class="form-group">
-      <label>Albetét kiválasztása</label>
-      <select [(ngModel)]="selectedApartmentId" (change)="onApartmentChange()">
-        <option value="" disabled selected>Válasszon...</option>
-        <option *ngFor="let apt of apartments" [value]="apt.id">
-          {{ apt.address }} ({{ apt.hrsz }})
-        </option>
-      </select>
+    <div class="mb-3">
+      <label class="form-label">Email cím</label>
+      <input type="email" class="form-control" [(ngModel)]="email" placeholder="admin@tarsashaz.hu">
     </div>
 
-    <div class="form-group" *ngIf="selectedApartmentId">
-      <label>Tulajdonos / Képviselő</label>
-      <select [(ngModel)]="selectedOwnerId">
-        <option value="" disabled selected>Válasszon...</option>
-        <option *ngFor="let owner of availableOwners" [value]="owner.id">
-          {{ owner.name }}
-        </option>
-      </select>
+    <div class="mb-3">
+      <label class="form-label">Jelszó</label>
+      <input type="password" class="form-control" [(ngModel)]="password" placeholder="password">
     </div>
 
-    <button class="btn-primary" (click)="onLogin()" [disabled]="!selectedOwnerId">
-      Belépés
-    </button>
-
-    <button class="btn-secondary" (click)="goToAdmin()">
-      Adminisztrátori felület (Demo)
-    </button>
+    <button class="btn btn-primary w-100" (click)="onLogin()">Bejelentkezés</button>
   </div>
 </div>

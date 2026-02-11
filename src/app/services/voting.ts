@@ -6,18 +6,20 @@ import { BehaviorSubject, Observable, tap } from 'rxjs';
   providedIn: 'root'
 })
 export class VotingService {
-  private apiUrl = '/api'; // Proxy.conf.json miatt
+  private apiUrl = '/api';
 
   private state = new BehaviorSubject<any>({
     currentUser: JSON.parse(localStorage.getItem('user') || 'null'),
     currentMeeting: null,
-    agendaItems: []
+    agendaItems: [],
+    apartments: [] // Visszatesszük a kompatibilitás miatt
   });
 
   state$ = this.state.asObservable();
 
   constructor(private http: HttpClient) {}
 
+  // JAVÍTOTT LOGIN: Most már objektumot vár (email, password)
   login(credentials: any): Observable<any> {
     return this.http.post('/login', credentials).pipe(
       tap((res: any) => {
@@ -28,6 +30,21 @@ export class VotingService {
     );
   }
 
+  // ÚJ: Kell a login oldalnak
+  getApartments() {
+    // Itt valójában a usereket kérjük le a backendről
+    return this.http.get(`${this.apiUrl}/users`);
+  }
+
+  // ÚJ: Kell az admin oldalnak
+  setAgendaStatus(itemId: number, status: string) {
+    return this.http.put(`${this.apiUrl}/agenda-items/${itemId}`, { status }).subscribe(() => {
+      if (this.state.value.currentMeeting) {
+        this.loadMeeting(this.state.value.currentMeeting.id);
+      }
+    });
+  }
+
   loadMeeting(id: number) {
     this.http.get(`${this.apiUrl}/meetings/${id}`).subscribe({
       next: (meeting: any) => {
@@ -36,15 +53,13 @@ export class VotingService {
           currentMeeting: meeting,
           agendaItems: meeting.agenda_items || []
         });
-      },
-      error: (err) => console.error('Hiba a közgyűlés betöltésekor', err)
+      }
     });
   }
 
   castVote(resolutionId: number, choice: string) {
     return this.http.post(`${this.apiUrl}/resolutions/${resolutionId}/vote`, { vote: choice }).pipe(
       tap(() => {
-        // Szavazás után újratöltjük az adatokat, hogy látszódjon a változás
         const meetingId = this.state.value.currentMeeting.id;
         this.loadMeeting(meetingId);
       })
