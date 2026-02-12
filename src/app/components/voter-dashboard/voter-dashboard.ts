@@ -18,10 +18,10 @@ export class VoterDashboardComponent implements OnInit, OnDestroy {
   agendaItems: AgendaItem[] = [];
   meetingTitle: string = '';
   meetingId: number = 1; // Példa ID, dinamikusan is jöhet Route-ból
-  
+
   // Feliratkozás tárolása a leiratkozáshoz
   private pollingSub?: Subscription;
-  
+
   // Helyi állapot a gombok letiltásához szavazás után
   votedResolutionIds: Set<number> = new Set();
   loading: boolean = false;
@@ -30,10 +30,19 @@ export class VoterDashboardComponent implements OnInit, OnDestroy {
   constructor(
     private apiService: ApiService,
     private authService: AuthService
-  ) {}
+  ) { }
 
   ngOnInit(): void {
     this.currentUser = this.authService.getCurrentUser();
+    this.apiService.getMeeting(this.meetingId).subscribe(data => {
+      this.meetingTitle = data.title;
+      this.agendaItems = data.agenda_items;
+      this.checkAlreadyVoted();
+      this.apiService.getAgendaItems(this.meetingId).subscribe(data => {
+        this.agendaItems = data;
+      })
+    })
+
     this.startPolling();
   }
 
@@ -51,8 +60,10 @@ export class VoterDashboardComponent implements OnInit, OnDestroy {
       .subscribe({
         next: (data) => {
           this.meetingTitle = data.title;
-          this.agendaItems = data.agenda_items;
-          this.checkAlreadyVoted();
+          if (data.agenda_items && data.agenda_items.length > 0) {
+            this.agendaItems = data.agenda_items;
+            this.checkAlreadyVoted();
+          }
         },
         error: (err) => {
           this.errorMessage = 'Hiba a közgyűlési adatok frissítésekor.';
@@ -66,9 +77,9 @@ export class VoterDashboardComponent implements OnInit, OnDestroy {
    * hogy a UI-on le tudjuk tiltani a gombokat.
    */
   private checkAlreadyVoted(): void {
-    this.agendaItems.forEach(item => {
-      item.resolutions.forEach(res => {
-        // Ha a backend visszaküldi a szavazatokat, ellenőrizzük benne magunkat
+    const itemsToCheck = this.agendaItems || [];
+    itemsToCheck.forEach(item => {
+      item.resolutions?.forEach(res => {
         const hasVoted = res.votes?.some(v => v.user_id === this.currentUser?.id);
         if (hasVoted) {
           this.votedResolutionIds.add(res.id);
@@ -127,8 +138,16 @@ export class VoterDashboardComponent implements OnInit, OnDestroy {
    * Segédfüggvény a gombok tiltásához
    */
   canVote(item: AgendaItem): boolean {
-    const resId = item.resolutions[0]?.id;
-    return item.status === 'ACTIVE' && !this.votedResolutionIds.has(resId) && !this.loading;
+    // const resId = item.resolutions[0]?.id;
+    // return item.status === 'ACTIVE' && !this.votedResolutionIds.has(resId) && !this.loading;
+    if (item?.status !== 'ACTIVE') return false;
+
+    // 2. Ellenőrizzük, hogy van-e határozat
+    const resolutionId = item.resolutions?.[0]?.id;
+    if (!resolutionId) return false;
+
+    // 3. Ellenőrizzük, hogy szavazott-e már
+    return !this.votedResolutionIds.has(resolutionId);
   }
 
   ngOnDestroy(): void {

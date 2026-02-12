@@ -69,7 +69,6 @@
       </table>
     </div>
   </div>
-
   <!-- JEGYZŐKÖNYV SZAKASZ (Csak nyomtatáskor látszik, vagy a lap alján) -->
   <div id="printable-report" class="print-only mt-5">
     <h1 class="text-center">KÖZGYŰLÉSI JEGYZŐKÖNYV</h1>
@@ -79,11 +78,11 @@
       <h4>{{ i+1 }}. Napirendi pont: {{ item.title }}</h4>
       <p>{{ item.description }}</p>
 
-      <div *ngIf="item.status === 'CLOSED'" class="border p-3 bg-light">
+      <div *ngIf="item.status === 'CLOSED' &&item.resolutions?.length" class="border p-3 bg-light">
         <strong>Eredmények (Tulajdoni hányad alapján):</strong><br>
-        IGEN: {{ item.resolutions[0].results?.yes }} th.<br>
-        NEM: {{ item.resolutions[0].results?.no }} th.<br>
-        TARTÓZKODIK: {{ item.resolutions[0].results?.abstain }} th.<br>
+        IGEN: {{ item.resolutions[0]?.results?.yes ?? 0 }} th.<br>
+        NEM: {{ item.resolutions[0]?.results?.no ?? 0 }} th.<br>
+        TARTÓZKODIK: {{ item.resolutions[0]?.results?.abstain ?? 0 }} th.<br>
         <strong>
           Határozat: {{ (item.resolutions[0]?.results?.yes ?? 0) > 5000 ? 'ELFOGADVA' : 'ELUTASÍTVA' }}
         </strong>

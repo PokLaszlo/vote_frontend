@@ -15,14 +15,14 @@ export class VotingService {
   }
 
   getMeetingDetails(id: number): Observable<any> {
-    return this.http.get<any>(`${this.apiUrl}/meetings/${id}`);
+    return this.http.get<any>(`/meetings/${id}`);
   }
 
   submitVote(resolutionId: number, choice: 'yes' | 'no' | 'abstain') {
-    return this.http.post(`${this.apiUrl}/votes`, { resolution_id: resolutionId, vote: choice });
+    return this.http.post(`/votes`, { resolution_id: resolutionId, vote: choice });
   }
 
   updateAgendaStatus(itemId: number, status: string) {
-    return this.http.patch(`${this.apiUrl}/agenda-items/${itemId}/status`, { status });
+    return this.http.put(`/agenda-items/${itemId}/status`, { status });
   }
 }

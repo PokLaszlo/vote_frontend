@@ -36,6 +36,9 @@ export class LoginComponent {
     this.authService.login(this.loginForm.value).subscribe({
       next: (response) => {
         this.loading = false;
+        if(response.token) {
+          localStorage.setItem('access_token', response.token);
+        }
         // Szerepkör alapú átirányítás
         if (response.user.role_id === 1) {
           this.router.navigate(['/admin']);

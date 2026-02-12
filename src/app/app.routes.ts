@@ -7,11 +7,12 @@ import { adminGuard } from './guards/admin-guard';
 import { CreateMeetingComponent } from './components/admin/create-meeting/create-meeting.component';
 
 export const routes: Routes = [
-  {
-    path: '',
-    redirectTo: 'login',
-    pathMatch: 'full'
+  { 
+    path: 'admin/create-meeting', // Fontos a sorrend!
+    component: CreateMeetingComponent, 
+    canActivate: [authGuard] 
   },
+  { path: '', redirectTo: '/login', pathMatch: 'full' },
   {
     path: 'login',
     component: LoginComponent,
