@@ -1,6 +1,6 @@
 import { Component, OnInit } from '@angular/core';
 import { VotingService } from '../../services/voting';
-import { Apartment, Owner } from '../../models';
+import { Apartment, Owner } from '../../models/meeting.model';
 
 @Component({
   selector: 'app-profile',
@@ -14,7 +14,7 @@ export class ProfileComponent implements OnInit {
   constructor(private votingService: VotingService) {}
 
   ngOnInit(): void {
-    this.votingService.state$.subscribe(state => {
+    this.votingService.meetingState$.subscribe(state => {
       this.currentApartment = state.currentApartment;
       this.currentOwner = state.currentUser;
     });
