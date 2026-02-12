@@ -1,45 +1,51 @@
-import { Component, OnInit } from '@angular/core';
+import { Component } from '@angular/core';
 import { CommonModule } from '@angular/common';
-import { FormsModule } from '@angular/forms';
+import { FormBuilder, FormGroup, ReactiveFormsModule, Validators } from '@angular/forms';
 import { Router } from '@angular/router';
-import { VotingService } from '../../services/voting';
+import { AuthService } from '../../services/auth.service';
 
 @Component({
   selector: 'app-login',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [CommonModule, ReactiveFormsModule],
   templateUrl: './login.html',
-  styleUrl: './login.css'
+  styleUrls: ['./login.css']
 })
-export class LoginComponent implements OnInit {
-  // Egyszerűsítjük a logint az API-hoz
-  email = '';
-  password = '';
+export class LoginComponent {
+  loginForm: FormGroup;
+  loading = false;
   errorMessage = '';
-  loggedIn = false;
 
-  constructor(private votingService: VotingService, private router: Router) {}
+  constructor(
+    private fb: FormBuilder,
+    private authService: AuthService,
+    private router: Router
+  ) {
+    this.loginForm = this.fb.group({
+      email: ['', [Validators.required, Validators.email]],
+      password: ['', [Validators.required, Validators.minLength(6)]]
+    });
+  }
 
-  ngOnInit(): void {}
+  onSubmit(): void {
+    if (this.loginForm.invalid) return;
 
-  onLogin() {
-    if (!this.email || !this.password) {
-      this.errorMessage = 'Kérjük, töltse ki az összes mezőt!';
-      return;
-    }
-    this.votingService.login({ email: this.email, password: this.password }).subscribe({
-      next: (res) => {
-        // Ha admin, az admin dashboardra küldjük, egyébként a voterre
-        console.log(res);
-        this.loggedIn = true;
-        if (res.user.role.name === 'admin') {
-          this.router.navigate(['/admin-dashboard']);
+    this.loading = true;
+    this.errorMessage = '';
+
+    this.authService.login(this.loginForm.value).subscribe({
+      next: (response) => {
+        this.loading = false;
+        // Szerepkör alapú átirányítás
+        if (response.user.role_id === 1) {
+          this.router.navigate(['/admin']);
         } else {
-          this.router.navigate(['/voter-dashboard']);
+          this.router.navigate(['/voter']);
         }
       },
       error: (err) => {
-        this.errorMessage = 'Hibás email vagy jelszó!';
+        this.loading = false;
+        this.errorMessage = err.error.message || 'Hiba történt a bejelentkezés során.';
       }
     });
   }

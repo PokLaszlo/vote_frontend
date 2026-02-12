@@ -1,150 +1,24 @@
-/* --- Teljes oldal háttér --- */
-.page-background {
-  min-height: 100vh;
-  background-image: url("/assets/kepek/tarsashaz_kep.jpg");
-  background-size: cover;
-  background-position: center;
-  background-repeat: no-repeat;
+.card {
+    transition: transform 0.2s ease-in-out;
 }
 
-/* --- Elhomályosított overlay --- */
-.background-overlay {
-  min-height: 100vh;
-  backdrop-filter: blur(6px);
-  background-color: rgba(20, 20, 30, 0.6);
-  padding-top: 64px; /* navbar miatt */
+/* Mobil optimalizálás: a gombok egymás alatt legyenek kis kijelzőn */
+@media (max-width: 576px) {
+    .btn-lg {
+        width: 100%;
+        margin-bottom: 0.5rem;
+    }
 }
 
-/* --- Dashboard container --- */
-.dashboard {
-  padding: 30px;
-  max-width: 1100px;
-  margin: 0 auto;
-  min-height: calc(100vh - 64px);
-
-  background-color: #2f2f3f;
-  color: #e0e0e0;
-  border-radius: 12px;
-  font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+.border-success {
+    border-left-color: #198754 !important;
 }
 
-/* --- Header --- */
-header {
-  background: #3a3a4f;
-  padding: 20px;
-  border-radius: 10px;
-  margin-bottom: 25px;
-  border-left: 5px solid #4ea1d3;
-  color: #f0f0f0;
+.border-secondary {
+    border-left-color: #6c757d !important;
 }
 
-/* --- Napirendi pontok --- */
-.agenda-card {
-  border: 1px solid #55556b;
-  padding: 20px;
-  margin-bottom: 20px;
-  border-radius: 8px;
-  background-color: #3a3a4f;
-  color: #f0f0f0;
-  transition: all 0.2s ease;
-}
-
-.agenda-card.ACTIVE {
-  border-color: #28a745;
-  box-shadow: 0 0 12px rgba(40, 167, 69, 0.25);
-}
-
-.agenda-card.CLOSED {
-  background-color: #2f2f3f;
-  opacity: 0.7;
-  border-color: #444455;
-}
-
-/* --- Agenda fejléc --- */
-.agenda-header {
-  display: flex;
-  justify-content: space-between;
-  align-items: center;
-  margin-bottom: 10px;
-}
-
-/* --- Státusz jelzés --- */
-.status-badge {
-  font-size: 0.75em;
-  padding: 4px 8px;
-  background: #55556b;
-  border-radius: 4px;
-  color: #f0f0f0;
-  text-transform: uppercase;
-}
-
-/* --- Szavazó terület --- */
-.voting-area {
-  margin-top: 15px;
-  padding: 20px;
-  background-color: #262636;
-  border-radius: 8px;
-}
-
-/* --- Gombok konténer --- */
-.buttons {
-  display: flex;
-  gap: 12px;
-  margin-top: 15px;
-}
-
-/* --- Alap gomb stílus --- */
-button {
-  border: none;
-  border-radius: 6px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: 0.2s;
-}
-
-button:hover {
-  opacity: 0.85;
-}
-
-/* --- Szavazás gombok --- */
-.agenda-card.ACTIVE .buttons button {
-  flex: 1;
-  padding: 10px 0;
-  font-size: 0.9em;
-}
-
-/* --- Szavazás gomb színek --- */
-.btn-yes {
-  background-color: #28a745;
-  color: #ffffff;
-}
-
-.btn-no {
-  background-color: #dc3545;
-  color: #ffffff;
-}
-
-.btn-abs {
-  background-color: #ffc107;
-  color: #1f1f2f;
-}
-
-/* --- Felszólalás gomb --- */
-.btn-speak {
-  background-color: #17a2b8;
-  margin-top: 15px;
-  width: 100%;
-  padding: 10px;
-  color: #ffffff;
-  font-size: 0.9em;
-}
-
-/* --- Kis gombok --- */
-.btn-small {
-  width: auto;
-  padding: 6px 12px;
-  background: #6c757d;
-  font-size: 0.8em;
-  margin-top: 10px;
-  color: #f0f0f0;
+.badge {
+    font-size: 0.8rem;
+    padding: 0.5em 0.8em;
 }

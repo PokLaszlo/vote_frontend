@@ -1,81 +1,27 @@
 import { Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { BehaviorSubject, Observable, tap } from 'rxjs';
+import { BehaviorSubject, Observable } from 'rxjs';
 
-@Injectable({
-  providedIn: 'root'
-})
+@Injectable({ providedIn: 'root' })
 export class VotingService {
-  private apiUrl = '/api';
+  private apiUrl = 'http://localhost:8000/api';
+  private meetingState = new BehaviorSubject<any>(null);
 
-  private state = new BehaviorSubject<any>({
-    currentUser: JSON.parse(
-      (localStorage.getItem('user') !== null && localStorage.getItem('user') !== 'undefined')
-        ? localStorage.getItem('user')!
-        : 'null'
-    ),
-    currentMeeting: null,
-    agendaItems: [],
-    apartments: [] // Visszatesszük a kompatibilitás miatt
-  });
+  constructor(private http: HttpClient) {}
 
-  state$ = this.state.asObservable();
-
-  constructor(private http: HttpClient) { }
-
-  // JAVÍTOTT LOGIN: Most már objektumot vár (email, password)
-  // ... a többi rész változatlan
-  login(credentials: any): Observable<any> {
-    // Átírtuk /api/login-ra, hogy a Laravel api.php-je megtalálja
-    return this.http.post(`${this.apiUrl}/login`, credentials).pipe(
-
-      tap((res: any) => {
-        localStorage.setItem('token', res.token);
-        localStorage.setItem('user', JSON.stringify(res.user));
-        this.state.next({ ...this.state.value, currentUser: res.user });
-      })
-    );
-  }
-  // ...
-
-  // ÚJ: Kell a login oldalnak
-  getApartments() {
-    // Itt valójában a usereket kérjük le a backendről
-    return this.http.get(`${this.apiUrl}/users`);
+  getMeetings(): Observable<any[]> {
+    return this.http.get<any[]>(`${this.apiUrl}/meetings`);
   }
 
-  // ÚJ: Kell az admin oldalnak
-  setAgendaStatus(itemId: number, status: string) {
-    return this.http.put(`${this.apiUrl}/agenda-items/${itemId}`, { status }).subscribe(() => {
-      if (this.state.value.currentMeeting) {
-        this.loadMeeting(this.state.value.currentMeeting.id);
-      }
-    });
+  getMeetingDetails(id: number): Observable<any> {
+    return this.http.get<any>(`${this.apiUrl}/meetings/${id}`);
   }
 
-  loadMeeting(id: number) {
-    this.http.get(`${this.apiUrl}/meetings/${id}`).subscribe({
-      next: (meeting: any) => {
-        this.state.next({
-          ...this.state.value,
-          currentMeeting: meeting,
-          agendaItems: meeting.agenda_items || []
-        });
-      }
-    });
+  submitVote(resolutionId: number, choice: 'yes' | 'no' | 'abstain') {
+    return this.http.post(`${this.apiUrl}/votes`, { resolution_id: resolutionId, vote: choice });
   }
 
-  castVote(resolutionId: number, choice: string) {
-    return this.http.post(`${this.apiUrl}/resolutions/${resolutionId}/vote`, { vote: choice }).pipe(
-      tap(() => {
-        const meetingId = this.state.value.currentMeeting.id;
-        this.loadMeeting(meetingId);
-      })
-    );
-  }
-
-  logout() {
-    localStorage.clear();
-    this.state.next({ currentUser: null, currentMeeting: null, agendaItems: [] });
+  updateAgendaStatus(itemId: number, status: string) {
+    return this.http.patch(`${this.apiUrl}/agenda-items/${itemId}/status`, { status });
   }
 }
