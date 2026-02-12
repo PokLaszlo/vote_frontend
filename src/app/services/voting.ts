@@ -6,6 +6,7 @@ import { BehaviorSubject, Observable } from 'rxjs';
 export class VotingService {
   private apiUrl = 'http://localhost:8000/api';
   private meetingState = new BehaviorSubject<any>(null);
+  meetingState$ = this.meetingState.asObservable();
 
   constructor(private http: HttpClient) {}
 

@@ -1,9 +1,10 @@
 import { Component, OnInit } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterModule, Router, NavigationEnd } from '@angular/router';
-import { VotingService } from '../../services/voting';
 import { Observable, filter } from 'rxjs';
-import { AppState } from '../../models';
+import { AppState } from '../../models/meeting.model';
+import { AuthService } from '../../services/auth.service';
+import { VotingService } from '../../services/voting';
 
 @Component({
   selector: 'app-navbar',
@@ -13,11 +14,15 @@ import { AppState } from '../../models';
   styleUrls: ['./navbar.component.css']
 })
 export class NavbarComponent implements OnInit {
-  state$: Observable<AppState>;
+  state$: Observable<AppState> | undefined;
   isAdminPage: boolean = false;
 
-  constructor(private votingService: VotingService, private router: Router) {
-    this.state$ = this.votingService.state$;
+  constructor(
+    private authService: AuthService,
+    private votingService: VotingService, 
+    private router: Router
+  ) {
+    this.state$ = this.votingService.meetingState$;
   }
 
   ngOnInit() {
@@ -31,7 +36,7 @@ export class NavbarComponent implements OnInit {
   }
 
   logout() {
-    this.votingService.logout();
+    this.authService.logout();
     this.router.navigate(['/']);
   }
 
